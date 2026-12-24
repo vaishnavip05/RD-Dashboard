@@ -2303,6 +2303,7 @@
     chairman:             'Chairman',
     rd_coordinator:       'R&D Coordinator',
     dean:                 'Dean',
+    deputy_dean:          'Deputy Dean',
     hod:                  'HOD',
     supervisor:           'Research Supervisor',
     scholar:              'Research Scholar',
@@ -2312,6 +2313,25 @@
   var roleLabel = ROLE_LABELS[user.role] || user.role;
   if (userBarInfo) {
     userBarInfo.textContent = (user.role === 'chairman' || user.name === roleLabel) ? 'Chairman' : (user.name + ' · ' + roleLabel);
+  }
+  if (user.roles && user.roles.length > 1 && AUTH && typeof AUTH.switchRole === 'function') {
+    var switcher = document.createElement('select');
+    switcher.id = 'role-switcher-select';
+    switcher.title = 'Switch active role';
+    switcher.style.cssText = 'background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;cursor:pointer;outline:none;';
+    user.roles.forEach(function (rObj) {
+      var opt = document.createElement('option');
+      opt.value = rObj.role;
+      opt.textContent = 'View as: ' + (ROLE_LABELS[rObj.role] || rObj.role);
+      opt.style.color = '#0f172a';
+      if (rObj.role === user.role) opt.selected = true;
+      switcher.appendChild(opt);
+    });
+    switcher.addEventListener('change', function () {
+      AUTH.switchRole(switcher.value);
+      window.location.reload();
+    });
+    userBar.insertBefore(switcher, logoutBtn);
   }
   userBar.style.display = 'flex';
 

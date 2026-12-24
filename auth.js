@@ -4582,6 +4582,90 @@
     return null;
   }
 
+  function _scopeForRole(role) {
+    if (role === 'chairman') return 'ALL';
+    if (role === 'dean' || role === 'deputy_dean' || role === 'rd_coordinator') return 'GROUP_ALL_DEPARTMENTS';
+    if (role === 'hod' || role === 'supervisor' || role === 'scholar') return 'DEPARTMENT_ONLY';
+    return 'DEPARTMENT_ONLY';
+  }
+
+  async function authenticateWithEmail(identifier, password, selectedGroup) {
+    if (!identifier || !password) return { error: 'Please enter your email ID and password.' };
+    if (password !== '123456') return { error: 'Invalid password. Please check your credentials.' };
+    var client = global.supabaseClient;
+    if (!client) return { error: 'Database connection not ready. Please refresh and try again.' };
+
+    var cleanId = String(identifier).trim().toLowerCase();
+    var res = await client
+      .from('portal_users')
+      .select('*, portal_user_roles(*)')
+      .or('email.eq.' + cleanId + ',register_number.eq.' + cleanId.toUpperCase())
+      .eq('is_active', true)
+      .limit(1);
+
+    if (res.error || !res.data || res.data.length === 0) {
+      return { error: 'No active account found for "' + identifier.trim() + '".' };
+    }
+
+    var u = res.data[0];
+    var roleRows = u.portal_user_roles || [];
+    var isChairman = roleRows.some(function (r) { return r.role === 'chairman'; }) || u.institution_group === 'ALL';
+
+    // Enforce selected institution group (Chairman can log in from any card)
+    if (!isChairman && selectedGroup) {
+      var normGroup = selectedGroup === 'SEAD' ? 'B.Arch' : selectedGroup;
+      var matchesGroup = (u.institution_group === normGroup || u.institution_group === selectedGroup) ||
+        roleRows.some(function (r) { return r.institution_group === normGroup || r.institution_group === selectedGroup; });
+      if (!matchesGroup) {
+        return { error: 'Access denied: this account belongs to ' + (u.institution_group || 'another faculty') + ', not ' + selectedGroup + '.' };
+      }
+    }
+
+    var primaryRoleRow = roleRows.find(function (r) { return r.is_primary; }) || roleRows[0] || { role: 'supervisor', institution_group: u.institution_group, department: u.department };
+    var activeRole = primaryRoleRow.role;
+    var activeGroup = primaryRoleRow.institution_group || u.institution_group || 'ALL';
+    if (activeGroup === 'SEAD') activeGroup = 'B.Arch';
+    var activeDept = primaryRoleRow.department || u.department || null;
+
+    var userObj = {
+      id: u.id,
+      userCode: u.user_code,
+      name: u.full_name,
+      email: u.email,
+      employeeId: u.employee_id || u.register_number || u.user_code,
+      registerNumber: u.register_number || null,
+      role: activeRole,
+      roles: roleRows.map(function (r) {
+        return {
+          role: r.role,
+          group: r.institution_group === 'SEAD' ? 'B.Arch' : r.institution_group,
+          department: r.department || null
+        };
+      }),
+      campus: 'SRM Ramapuram',
+      college: 'SRM Institute of Science and Technology',
+      group: activeGroup,
+      department: activeDept,
+      scope: _scopeForRole(activeRole),
+      supervisorRecordId: u.supervisor_record_id || null,
+      scholarRecordId: u.scholar_record_id || null
+    };
+    return { user: userObj };
+  }
+
+  function switchRole(targetRole) {
+    var user = getCurrentUser();
+    if (!user || !user.roles) return null;
+    var found = user.roles.find(function (r) { return r.role === targetRole; });
+    if (!found) return null;
+    user.role = found.role;
+    user.group = found.group || user.group;
+    user.department = found.department || user.department;
+    user.scope = _scopeForRole(found.role);
+    setCurrentUser(user);
+    return user;
+  }
+
   // ─── PUBLIC API ────────────────────────────────────────────────────────────
   global.SRM_AUTH = {
     DEMO_USERS:            DEMO_USERS,
@@ -4594,6 +4678,8 @@
     isAuthenticated:       isAuthenticated,
     logout:                logout,
     authenticate:          authenticate,
+    authenticateWithEmail: authenticateWithEmail,
+    switchRole:            switchRole,
     getUsersByRole:        getUsersByRole,
     canAccessGroup:        canAccessGroup,
     canAccessDepartment:   canAccessDepartment,

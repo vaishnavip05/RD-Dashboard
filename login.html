@@ -1,19 +1,15 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Sign in to the SRM R&D Portal — Role-Based Institutional Research Dashboard" />
-  <title>Sign In — SRM R&D Portal</title>
+  <title>Sign In — SRM R&amp;D Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="login.css" />
-  <script src="auth.js"></script>
-  <!-- Supabase Core -->
   <script src="supabase.js"></script>
   <script src="supabase_client.js"></script>
+  <script src="auth.js"></script>
   <script>
     (function () {
       try {
@@ -29,691 +25,307 @@
         if (window.SRM_AUTH && window.SRM_AUTH.isAuthenticated()) {
           window.location.replace('/');
         }
-      } catch (e) {
-        console.error('Auth redirect error:', e);
-      }
+      } catch (e) {}
     }());
   </script>
-</head>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    .gateway-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+      padding: 6px 14px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 18px;
+    }
+    .portal-header { text-align: center; max-width: 640px; margin-bottom: 36px; }
+    .portal-header img { height: 48px; margin-bottom: 12px; }
+    .portal-header h1 { font-size: 32px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .portal-header p { font-size: 15px; color: #64748b; line-height: 1.5; }
 
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(280px, 420px));
+      gap: 22px;
+      width: 100%;
+      max-width: 862px;
+    }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .unit-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 26px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 210px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .unit-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+      border-color: #cbd5e1;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+    .icon-box {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .icon-flabs { background: #3b5bdb; }
+    .icon-et { background: #6741d9; }
+    .icon-mgmt { background: #099268; }
+    .icon-sead { background: #d97706; }
+    .icon-srmist { background: #1e40af; }
+    .icon-eec { background: #0f766e; }
+
+    .pill-tag {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .tag-flabs { background: #eef2ff; color: #3b5bdb; }
+    .tag-et { background: #f3f0ff; color: #6741d9; }
+    .tag-mgmt { background: #e6fcf5; color: #099268; }
+    .tag-sead { background: #fffbeb; color: #b45309; }
+    .tag-srmist { background: #eff6ff; color: #1d4ed8; }
+    .tag-eec { background: #f0fdfa; color: #0f766e; }
+
+    .unit-card h2 { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px; line-height: 1.35; }
+    .unit-card p.desc { font-size: 13.5px; color: #64748b; line-height: 1.45; margin-bottom: 22px; }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13.5px; font-weight: 600; color: #1e293b;
+      padding-top: 14px; border-top: 1px solid #f1f5f9;
+    }
+
+    .login-box {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: 32px; width: 100%; max-width: 440px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+    .back-btn {
+      background: none; border: none; color: #475569; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px;
+    }
+    .back-btn:hover { color: #0f172a; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.15s;
+    }
+    .form-group input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+    .submit-btn {
+      width: 100%; padding: 12px; background: #1e3a8a; color: #fff; border: none;
+      border-radius: 8px; font-size: 14.5px; font-weight: 600; cursor: pointer;
+    }
+    .submit-btn:hover { background: #1e40af; }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .error-msg {
+      background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
 <body>
 
-  <!-- ── Login card ────────────────────────────────────────────────────── -->
-  <div class="login-card" role="main">
+  <div class="gateway-badge">Secure Institutional Gateway</div>
 
-    <!-- Card header: SRM branding + portal title in one unified blue strip -->
-    <div class="card-header">
-      <div class="card-header-logo">
-        <img src="SRMGROUPFINAL-LOGO.png" alt="SRM Group of Institutions logo" />
+  <div class="portal-header">
+    <img src="SRMGROUPFINAL-LOGO.png" alt="SRM Group of Institutions" />
+    <h1 id="main-heading">Select Your Institution</h1>
+    <p id="main-sub">Please choose your institution to proceed to the SRM R&amp;D Portal login.</p>
+  </div>
+
+  <!-- STEP 1: COLLEGE SELECTION -->
+  <div id="step-college" class="grid-2">
+    <div class="unit-card" onclick="selectCollege('SRMIST')">
+      <div>
+        <div class="card-top">
+          <div class="icon-box icon-srmist">🏛️</div>
+          <span class="pill-tag tag-srmist">SRMIST</span>
+        </div>
+        <h2>SRM Institute of Science and Technology</h2>
+        <p class="desc">FLABS, Engineering &amp; Technology, Management, and SEAD (Ramapuram Campus)</p>
       </div>
-      <div class="card-header-text">
-        <div class="card-institution-name">SRM Group of Institutions</div>
-        <h1 class="card-title">R&amp;D Portal Sign In</h1>
-      </div>
+      <div class="card-footer"><span>Continue to SRMIST Faculties</span><span>→</span></div>
     </div>
 
-    <!-- Card body -->
-    <div class="card-body">
+    <div class="unit-card" onclick="selectCollege('EEC')">
+      <div>
+        <div class="card-top">
+          <div class="icon-box icon-eec">🎓</div>
+          <span class="pill-tag tag-eec">EEC</span>
+        </div>
+        <h2>Easwari Engineering College</h2>
+        <p class="desc">Easwari Engineering College R&amp;D Portal &amp; Departments</p>
+      </div>
+      <div class="card-footer"><span>Sign In to EEC</span><span>→</span></div>
+    </div>
+  </div>
 
-      <!-- Step 1: Role selection -->
-      <span class="section-label" id="role-label">Select Login Role</span>
-      <div class="role-grid" role="group" aria-labelledby="role-label">
-
-        <button class="role-btn" id="btn-chairman" data-role="chairman" aria-pressed="false" type="button">
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-              <path d="M17 6l2-2M7 6L5 4" />
-            </svg>
-          </span>
-          Chairman
-        </button>
-
-        <button class="role-btn" id="btn-rd_coordinator" data-role="rd_coordinator" aria-pressed="false" type="button">
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M9 12h6M9 16h6M9 8h3" />
-              <rect x="3" y="3" width="18" height="18" rx="3" />
-            </svg>
-          </span>
-          R&D Coordinator
-        </button>
-
-        <button class="role-btn" id="btn-dean" data-role="dean" aria-pressed="false" type="button">
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M22 10v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2h6" />
-              <polyline points="15 3 21 3 21 9" />
-              <line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
-          </span>
-          Dean
-        </button>
-
-        <button class="role-btn" id="btn-hod" data-role="hod" aria-pressed="false" type="button">
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 00-3-3.87" />
-              <path d="M16 3.13a4 4 0 010 7.75" />
-            </svg>
-          </span>
-          HOD
-        </button>
-
-        <button class="role-btn" id="btn-supervisor" data-role="supervisor" aria-pressed="false" type="button">
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-              <circle cx="8.5" cy="7" r="4" />
-              <polyline points="17 11 19 13 23 9" />
-            </svg>
-          </span>
-          Research Supervisor
-        </button>
-
-        <button class="role-btn" id="btn-scholar" data-role="scholar" aria-pressed="false" type="button">
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-              <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
-            </svg>
-          </span>
-          Research Scholar
-        </button>
-
-        <button class="role-btn" id="btn-deputy_dean" data-role="deputy_dean" aria-pressed="false" type="button">
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            </svg>
-          </span>
-          Deputy Dean Research
-        </button>
-
+  <!-- STEP 2: SRMIST FACULTY SELECTION (2x2 GRID) -->
+  <div id="step-faculty" class="hidden" style="width:100%;max-width:862px;">
+    <button class="back-btn" onclick="goStep('college')">← Back to Institution Selection</button>
+    <div class="grid-2">
+      <div class="unit-card" onclick="selectFaculty('FLABS', 'Faculty of Liberal Arts and Business Studies (FLABS)')">
+        <div>
+          <div class="card-top">
+            <div class="icon-box icon-flabs">🎓</div>
+            <span class="pill-tag tag-flabs">FLABS</span>
+          </div>
+          <h2>Faculty of Liberal Arts and Business Studies (FLABS)</h2>
+          <p class="desc">Liberal Arts, Sciences, Computer Applications, Commerce, Media &amp; Business Studies</p>
+        </div>
+        <div class="card-footer"><span>Sign In as FLABS</span><span>→</span></div>
       </div>
 
-      <!-- Step 2: Group selector (shown only when HOD role is selected) -->
-      <div class="profile-section" id="group-section" style="display:none; margin-bottom: 14px;">
-        <span class="section-label" id="group-label">Select Group</span>
-        <div class="profile-select-wrap">
-          <select id="group-select" aria-labelledby="group-label">
-            <option value="">— Choose a group —</option>
-            <option value="E&T">E&T</option>
-            <option value="FLABS">FLABS</option>
-            <option value="B.Arch">B.Arch</option>
-            <option value="Management">Management</option>
-          </select>
+      <div class="unit-card" onclick="selectFaculty('E&T', 'Faculty of Engineering & Technology')">
+        <div>
+          <div class="card-top">
+            <div class="icon-box icon-et">⚙️</div>
+            <span class="pill-tag tag-et">E&amp;T</span>
+          </div>
+          <h2>Faculty of Engineering &amp; Technology</h2>
+          <p class="desc">Computing, Electronics, Mechanical, Civil, Biomedical &amp; Sciences</p>
         </div>
+        <div class="card-footer"><span>Sign In as E&amp;T</span><span>→</span></div>
       </div>
 
-      <!-- Step 3: Profile selector (shown after role & group selected) -->
-      <div class="profile-section" id="profile-section" style="display:none">
-        <span class="section-label" id="profile-label">Select Profile</span>
-        <div class="profile-select-wrap">
-          <select id="profile-select" aria-labelledby="profile-label">
-            <option value="">— Choose a profile —</option>
-          </select>
+      <div class="unit-card" onclick="selectFaculty('Management', 'Faculty of Management')">
+        <div>
+          <div class="card-top">
+            <div class="icon-box icon-mgmt">💼</div>
+            <span class="pill-tag tag-mgmt">MANAGEMENT</span>
+          </div>
+          <h2>Faculty of Management</h2>
+          <p class="desc">Business Administration, Executive Leadership &amp; Management Studies</p>
         </div>
+        <div class="card-footer"><span>Sign In as Management</span><span>→</span></div>
       </div>
 
-      <!-- Active profile info card -->
-      <div class="profile-card" id="profile-card" aria-live="polite">
-        <div class="profile-card-header">
-          <span class="profile-card-label">Active User Profile</span>
-          <span class="profile-card-name" id="pc-name"></span>
+      <div class="unit-card" onclick="selectFaculty('SEAD', 'SEAD (School of Environment, Architecture & Design)')">
+        <div>
+          <div class="card-top">
+            <div class="icon-box icon-sead">🧭</div>
+            <span class="pill-tag tag-sead">SEAD</span>
+          </div>
+          <h2>SEAD (School of Environment, Architecture &amp; Design)</h2>
+          <p class="desc">School of Environment, Architecture, Interior Design &amp; Urban Planning</p>
         </div>
-        <div class="profile-meta-grid">
-          <div class="profile-meta-item">
-            <span class="profile-meta-label">Employee ID</span>
-            <span class="profile-meta-value" id="pc-empid"></span>
-          </div>
-          <div class="profile-meta-item">
-            <span class="profile-meta-label">Role</span>
-            <span class="profile-meta-value" id="pc-role-badge"></span>
-          </div>
-          <div class="profile-meta-item" id="pc-group-row">
-            <span class="profile-meta-label">Group / School</span>
-            <span class="profile-meta-value" id="pc-group"></span>
-          </div>
-          <div class="profile-meta-item" id="pc-dept-row">
-            <span class="profile-meta-label">Department</span>
-            <span class="profile-meta-value" id="pc-dept"></span>
-          </div>
-        </div>
+        <div class="card-footer"><span>Sign In as SEAD</span><span>→</span></div>
       </div>
+    </div>
+  </div>
 
-      <!-- Error message -->
-      <div class="login-error" id="login-error" role="alert"></div>
+  <!-- STEP 3: EMAIL & PASSWORD LOGIN -->
+  <div id="step-login" class="login-box hidden">
+    <button class="back-btn" id="login-back-btn" onclick="goBackFromLogin()">← Back</button>
+    <div style="margin-bottom:20px;">
+      <span class="pill-tag tag-srmist" id="selected-badge">FLABS</span>
+      <h2 id="selected-title" style="font-size:20px;font-weight:700;margin-top:10px;color:#0f172a;">Sign In</h2>
+      <p style="font-size:13px;color:#64748b;margin-top:4px;">Enter your institutional email ID and password.</p>
+    </div>
+    <div id="login-error" class="error-msg"></div>
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="email-input">Official Email ID</label>
+        <input id="email-input" type="text" placeholder="e.g. name@srmist.edu.in" required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label for="password-input">Password</label>
+        <input id="password-input" type="password" placeholder="Enter password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="submit-btn" id="login-submit-btn">Sign In</button>
+    </form>
+  </div>
 
-      <!-- Form -->
-      <form id="login-form" novalidate>
-
-        <div class="form-group">
-          <label class="form-label" for="emp-id">Employee ID</label>
-          <div class="form-input-wrap">
-            <input class="form-input" type="text" id="emp-id" name="employeeId" autocomplete="username"
-              placeholder="e.g. CHAIRMAN001" readonly />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="password">Password</label>
-          <div class="password-wrap">
-            <input class="form-input" type="password" id="password" name="password" autocomplete="current-password"
-              placeholder="Enter your password" />
-            <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Toggle password visibility">
-              <!-- eye icon (hidden by default, shown version below) -->
-              <svg id="eye-icon" viewBox="0 0 24 24">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              <svg id="eye-off-icon" viewBox="0 0 24 24" style="display:none">
-                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
-                <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" />
-                <line x1="1" y1="1" x2="23" y2="23" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <button class="login-btn" type="submit" id="login-btn" disabled>
-          Sign In
-        </button>
-
-      </form>
-
-    </div><!-- /card-body -->
-  </div><!-- /login-card -->
-
-  <p class="login-footer">
-    SRM R&D Portal &mdash; Research &amp; Development Division &mdash; 2024–2026
-  </p>
-
-  <!-- Load auth module -->
-  <script src="auth.js"></script>
-
-  <!-- Login page logic -->
   <script>
-    (function () {
-      'use strict';
+    var _selectedCollege = '';
+    var _selectedGroup = '';
 
-      var AUTH = window.SRM_AUTH;
-      if (!AUTH) return;
+    function goStep(step) {
+      document.getElementById('step-college').classList.toggle('hidden', step !== 'college');
+      document.getElementById('step-faculty').classList.toggle('hidden', step !== 'faculty');
+      document.getElementById('step-login').classList.toggle('hidden', step !== 'login');
+      document.getElementById('login-error').style.display = 'none';
 
-      // ── Check URL bypass for Chairman only (fallback) ──────────────────
+      if (step === 'college') {
+        document.getElementById('main-heading').textContent = 'Select Your Institution';
+        document.getElementById('main-sub').textContent = 'Please choose your institution to proceed to the SRM R&D Portal login.';
+      } else if (step === 'faculty') {
+        document.getElementById('main-heading').textContent = 'Select Your Institutional Faculty';
+        document.getElementById('main-sub').textContent = 'Please choose the institutional faculty unit to which your department belongs to proceed to the secure R&D login portal.';
+      } else if (step === 'login') {
+        document.getElementById('main-heading').textContent = 'SRM R&D Portal Sign In';
+        document.getElementById('main-sub').textContent = 'Sign in with your institutional email credentials.';
+      }
+    }
+
+    function selectCollege(college) {
+      _selectedCollege = college;
+      if (college === 'SRMIST') {
+        goStep('faculty');
+      } else {
+        _selectedGroup = 'EEC';
+        document.getElementById('selected-badge').textContent = 'EEC';
+        document.getElementById('selected-title').textContent = 'Easwari Engineering College';
+        goStep('login');
+      }
+    }
+
+    function selectFaculty(groupKey, title) {
+      _selectedGroup = groupKey;
+      document.getElementById('selected-badge').textContent = groupKey;
+      document.getElementById('selected-title').textContent = title;
+      goStep('login');
+    }
+
+    function goBackFromLogin() {
+      goStep(_selectedCollege === 'SRMIST' ? 'faculty' : 'college');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      var errEl = document.getElementById('login-error');
+      var btn = document.getElementById('login-submit-btn');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      var email = document.getElementById('email-input').value.trim();
+      var pwd = document.getElementById('password-input').value;
+
       try {
-        var params = new URLSearchParams(window.location.search);
-        var roleParam = params.get('role');
-        if (roleParam && roleParam.toUpperCase() === 'CHAIRMAN') {
-          AUTH.loginAsChairman();
-          window.location.replace('/?role=CHAIRMAN');
+        var result = await window.SRM_AUTH.authenticateWithEmail(email, pwd, _selectedGroup);
+        if (result.error) {
+          errEl.textContent = result.error;
+          errEl.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
           return;
         }
-      } catch (e) {
-        console.error('URL auth error:', e);
-      }
-
-      // ── Redirect if already logged in ──────────────────────────────────
-      if (AUTH.isAuthenticated()) {
+        window.SRM_AUTH.setCurrentUser(result.user);
         window.location.replace('/');
-        return;
+      } catch (err) {
+        errEl.textContent = 'Sign in failed: ' + (err.message || err);
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
       }
-
-      // ── State ──────────────────────────────────────────────────────────
-      var selectedRole = null;
-      var selectedUser = null;
-
-      // ── Cache for Supabase-fetched supervisor/scholar users ────────────
-      // Key: role+'|'+group, Value: Array of user objects
-      var supabaseUserCache = {};
-
-      // --- Group-wise password map (mirrors auth.js GROUP_PASSWORDS) ---
-      var GROUP_PASSWORDS = {
-        'FLABS':      'flabs123',
-        'E&T':        'ent123',
-        'Management': 'mgmt123',
-        'B.Arch':     'barch123'
-      };
-      function getGroupPassword(group) {
-        return GROUP_PASSWORDS[group] || null;
-      }
-
-      // ── Helper: fetch supervisors or scholars from Supabase ───────────
-      async function fetchSupabaseUsers(role, group) {
-        var cacheKey = role + '|' + group;
-        if (supabaseUserCache[cacheKey]) return supabaseUserCache[cacheKey];
-
-        if (!window.supabaseClient) return [];
-
-        var results = [];
-        var from = 0;
-        var step = 1000;
-
-        try {
-          if (role === 'supervisor') {
-            while (true) {
-              var res = await window.supabaseClient
-                .from('research_supervisors')
-                .select('*')
-                .range(from, from + step - 1);
-              if (res.error || !res.data || res.data.length === 0) break;
-              results = results.concat(res.data);
-              if (res.data.length < step) break;
-              from += step;
-            }
-          } else {
-            while (true) {
-              var sRes = await window.supabaseClient
-                .from('research_scholars')
-                .select('*')
-                .range(from, from + step - 1);
-              if (sRes.error || !sRes.data || sRes.data.length === 0) break;
-              results = results.concat(sRes.data);
-              if (sRes.data.length < step) break;
-              from += step;
-            }
-          }
-        } catch (e) {
-          console.error('[Login] Error fetching Supabase users:', e);
-        }
-
-        // Filter by group (business_unit) and category (for scholars: only Full-time)
-        var filtered = results.filter(function(r) {
-          var buName = (r.department && r.department.business_unit && r.department.business_unit.name) ? r.department.business_unit.name : (r.business_unit || 'E&T');
-          if (group && buName && buName !== group) return false;
-
-          if (role === 'scholar') {
-            var cat = String(r.category_mode || r.category || '');
-            var isFT = cat.toLowerCase().indexOf('full') !== -1 || /^FT\b/i.test(cat) || /^FT\s*-/i.test(cat);
-            if (!isFT) return false;
-          }
-          return true;
-        });
-
-        // De-duplicate by name + employee_id for supervisors, by name + register_number for scholars
-        var seen = {};
-        var unique = [];
-        filtered.forEach(function(r) {
-          var key;
-          if (role === 'supervisor') {
-            key = (r.supervisor_name || r.name || '') + '|' + (r.supervisor_id || r.employee_id || '');
-          } else {
-            key = (r.scholar_name || r.name || '') + '|' + (r.register_number || r.id || '');
-          }
-          if (!seen[key]) {
-            seen[key] = true;
-            unique.push(r);
-          }
-        });
-
-        // Map to the user object format expected by the login UI using verified Supabase fields
-        var mapped = unique.map(function(r) {
-          var deptName = (r.department && r.department.name) ? r.department.name : (r.department || r.discipline || '');
-          if (role === 'supervisor') {
-            var empId = r.supervisor_id || r.employee_id || r.id;
-            return {
-              id: r.id,
-              dbId: r.id,
-              name: r.supervisor_name || r.name || '—',
-              employeeId: empId,
-              role: 'supervisor',
-              campus: 'SRM Ramapuram',
-              college: 'SRM Institute of Science & Technology',
-              group: group,
-              department: deptName,
-              discipline: r.discipline || '',
-              scope: 'SUPERVISOR_ONLY',
-              _fromSupabase: true
-            };
-          } else {
-            var regNo = r.register_number || r.id;
-            return {
-              id: r.id,
-              dbId: r.id,
-              name: r.scholar_name || r.name || '—',
-              employeeId: regNo,
-              registerNumber: regNo,
-              category: 'Full-time',
-              role: 'scholar',
-              campus: 'SRM Ramapuram',
-              college: 'SRM Institute of Science & Technology',
-              group: group,
-              department: deptName,
-              supervisor: r.supervisor_name || '',
-              supervisorName: r.supervisor_name || '',
-              scope: 'SCHOLAR_ONLY',
-              _fromSupabase: true
-            };
-          }
-        });
-
-        // Sort alphabetically by name
-        mapped.sort(function(a, b) {
-          return (a.name || '').localeCompare(b.name || '');
-        });
-
-        supabaseUserCache[cacheKey] = mapped;
-        return mapped;
-      }
-
-      // ── DOM refs ───────────────────────────────────────────────────────
-      var roleBtns = document.querySelectorAll('.role-btn');
-      var groupSection = document.getElementById('group-section');
-      var groupSelect = document.getElementById('group-select');
-      var profileSection = document.getElementById('profile-section');
-      var profileSelect = document.getElementById('profile-select');
-      var profileCard = document.getElementById('profile-card');
-      var pcName = document.getElementById('pc-name');
-      var pcEmpId = document.getElementById('pc-empid');
-      var pcRoleBadge = document.getElementById('pc-role-badge');
-      var pcGroupRow = document.getElementById('pc-group-row');
-      var pcGroup = document.getElementById('pc-group');
-      var pcDeptRow = document.getElementById('pc-dept-row');
-      var pcDept = document.getElementById('pc-dept');
-      var empIdInput = document.getElementById('emp-id');
-      var passwordInput = document.getElementById('password');
-      var loginBtn = document.getElementById('login-btn');
-      var loginError = document.getElementById('login-error');
-      var loginForm = document.getElementById('login-form');
-      var togglePwBtn = document.getElementById('toggle-pw');
-      var eyeIcon = document.getElementById('eye-icon');
-      var eyeOffIcon = document.getElementById('eye-off-icon');
-
-      // ── Role display names ─────────────────────────────────────────────
-      var ROLE_LABELS = {
-        chairman: 'Chairman',
-        rd_coordinator: 'R&D Coordinator',
-        dean: 'Dean',
-        hod: 'HOD',
-        supervisor: 'Research Supervisor',
-        scholar: 'Research Scholar',
-        deputy_dean: 'Deputy Dean Research'
-      };
-
-      // ── Role badge class (reuses .profile-badge.{role}) ───────────────
-      function roleBadgeHtml(role) {
-        return '<span class="profile-badge ' + role + '">' + (ROLE_LABELS[role] || role) + '</span>';
-      }
-
-      // ── Select a role ──────────────────────────────────────────────────
-      function selectRole(role) {
-        selectedRole = role;
-        selectedUser = null;
-
-        // Update button states
-        roleBtns.forEach(function (btn) {
-          var isActive = btn.dataset.role === role;
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        });
-
-        groupSelect.value = '';
-        profileCard.classList.remove('visible');
-        empIdInput.value = '';
-        loginBtn.textContent = 'Sign In';
-        loginBtn.disabled = true;
-        hideError();
-
-        if (role === 'hod' || role === 'scholar' || role === 'supervisor') {
-          // For HOD: show group selector first, hide profile selector until group chosen
-          groupSection.style.display = 'block';
-          profileSection.style.display = 'none';
-          profileSelect.innerHTML = '<option value="">— Select a group first —</option>';
-        } else {
-          // For non-HOD roles: hide group selector, show profile selector directly
-          groupSection.style.display = 'none';
-          profileSection.style.display = 'block';
-
-          var users = AUTH.getUsersByRole(role);
-          profileSelect.innerHTML = '<option value="">— Choose a profile —</option>';
-          users.forEach(function (u) {
-            var opt = document.createElement('option');
-            opt.value = u.id || u.employeeId;
-            opt.textContent = u.name + ' (' + (u.employeeId || 'No ID') + ')';
-            opt.dataset.userid = u.id || u.employeeId;
-            profileSelect.appendChild(opt);
-          });
-
-          if (users.length === 1) {
-            var singleId = users[0].id || users[0].employeeId;
-            profileSelect.value = singleId;
-            selectProfile(singleId);
-          }
-        }
-      }
-
-      // ── Group select change (For HOD / Supervisor / Scholar role) ──────
-      groupSelect.addEventListener('change', async function () {
-        selectedUser = null;
-        profileCard.classList.remove('visible');
-        empIdInput.value = '';
-        loginBtn.textContent = 'Sign In';
-        loginBtn.disabled = true;
-        hideError();
-
-        var selectedGroup = groupSelect.value;
-        if (!selectedGroup) {
-          profileSection.style.display = 'none';
-          profileSelect.innerHTML = '<option value="">— Select a group first —</option>';
-          return;
-        }
-
-        var roleName = (selectedRole === 'hod') ? 'HOD' : (selectedRole === 'supervisor' ? 'Supervisor' : 'Scholar');
-        profileSelect.innerHTML = '<option value="">— Loading ' + selectedGroup + ' ' + roleName + 's… —</option>';
-        profileSection.style.display = 'block';
-
-        var filteredUsers;
-
-        if (selectedRole === 'supervisor' || selectedRole === 'scholar') {
-          // Fetch dynamically from Supabase
-          profileSelect.innerHTML = '<option value="">— Loading from Supabase… —</option>';
-          filteredUsers = await fetchSupabaseUsers(selectedRole, selectedGroup);
-
-          // Fallback to static list if Supabase returned nothing
-          if (!filteredUsers || filteredUsers.length === 0) {
-            filteredUsers = AUTH.getUsersByRole(selectedRole).filter(function (u) {
-              return u.group === selectedGroup;
-            });
-          }
-        } else {
-          // HOD: use static list
-          filteredUsers = AUTH.getUsersByRole(selectedRole).filter(function (u) {
-            return u.group === selectedGroup;
-          });
-        }
-
-        profileSelect.innerHTML = '<option value="">— Choose ' + selectedGroup + ' ' + roleName + ' —</option>';
-        filteredUsers.forEach(function (u) {
-          var opt = document.createElement('option');
-          opt.value = u.id || u.employeeId;
-          var empLabel = (selectedRole !== 'hod' && u.employeeId) ? ' (' + u.employeeId + ')' : '';
-          var deptLabel = u.department ? u.department : (selectedRole === 'hod' ? 'HOD' : '');
-          var separator = deptLabel ? ' — ' : '';
-          opt.textContent = u.name + separator + deptLabel + empLabel;
-          opt.dataset.userid = u.id || u.employeeId;
-          opt.dataset.userobject = JSON.stringify(u);
-          profileSelect.appendChild(opt);
-        });
-
-        if (filteredUsers.length === 0) {
-          profileSelect.innerHTML = '<option value="">— No ' + roleName + 's found for ' + selectedGroup + ' —</option>';
-        }
-
-        profileSection.style.display = 'block';
-      });
-
-      // ── Select a profile ───────────────────────────────────────────────
-      function selectProfile(userId) {
-        if (!userId) {
-          selectedUser = null;
-          profileCard.classList.remove('visible');
-          empIdInput.value = '';
-          loginBtn.textContent = 'Sign In';
-          loginBtn.disabled = true;
-          return;
-        }
-
-        // First try to find in the selected option's stored object (for Supabase users)
-        var user = null;
-        var sel = profileSelect.options[profileSelect.selectedIndex];
-        if (sel && sel.dataset.userobject) {
-          try { user = JSON.parse(sel.dataset.userobject); } catch(e) {}
-        }
-
-        // Fall back to DEMO_USERS lookup for static users
-        if (!user) {
-          user = AUTH.DEMO_USERS.find(function (u) {
-            return (u.id && u.id === userId) || (u.employeeId && u.employeeId === userId);
-          });
-        }
-        if (!user) return;
-
-        selectedUser = user;
-
-        // Populate profile card
-        pcName.textContent = user.name;
-        pcEmpId.textContent = user.employeeId ? user.employeeId : '— (Not on record)';
-        pcRoleBadge.innerHTML = roleBadgeHtml(user.role);
-
-        if (user.group) {
-          pcGroup.textContent = user.group;
-          pcGroupRow.style.display = '';
-        } else {
-          pcGroupRow.style.display = 'none';
-        }
-
-        if (user.department) {
-          pcDept.textContent = user.department;
-          pcDeptRow.style.display = '';
-        } else {
-          pcDeptRow.style.display = 'none';
-        }
-
-        profileCard.classList.add('visible');
-        empIdInput.value = user.employeeId || user.name;
-        loginBtn.textContent = 'Sign In as ' + user.name;
-        loginBtn.disabled = false;
-        hideError();
-      }
-
-      // ── Error helpers ──────────────────────────────────────────────────
-      function showError(msg) {
-        loginError.textContent = msg;
-        loginError.classList.add('visible');
-      }
-
-      function hideError() {
-        loginError.classList.remove('visible');
-      }
-
-      // ── Password toggle ────────────────────────────────────────────────
-      togglePwBtn.addEventListener('click', function () {
-        var isText = passwordInput.type === 'text';
-        passwordInput.type = isText ? 'password' : 'text';
-        eyeIcon.style.display = isText ? '' : 'none';
-        eyeOffIcon.style.display = isText ? 'none' : '';
-      });
-
-      // ── Role button clicks ─────────────────────────────────────────────
-      roleBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          selectRole(btn.dataset.role);
-        });
-      });
-
-      // ── Profile select change ──────────────────────────────────────────
-      profileSelect.addEventListener('change', function () {
-        var sel = profileSelect.options[profileSelect.selectedIndex];
-        var userId = sel ? sel.dataset.userid : '';
-        selectProfile(userId || '');
-      });
-
-      // ── Form submit ────────────────────────────────────────────────────
-      loginForm.addEventListener('submit', async function (e) {
-        e.preventDefault();
-        hideError();
-
-        if (!selectedUser) {
-          showError('Please select a profile before signing in.');
-          return;
-        }
-
-        var enteredPw = passwordInput.value;
-        if (!enteredPw) {
-          showError('Please enter your password.');
-          return;
-        }
-
-        if (selectedUser.role === 'scholar' && selectedUser.category && selectedUser.category !== 'Full-time') {
-          showError('Access restricted: Only Full-time research scholars can log in and submit monthly reports. Part-time scholars are not eligible.');
-          return;
-        }
-
-        var user;
-        if (selectedUser._fromSupabase) {
-          // For Supabase-fetched supervisors/scholars: validate against group password
-          var expectedGroupPw = getGroupPassword(selectedUser.group);
-          if (!expectedGroupPw || enteredPw !== expectedGroupPw) {
-            var hint = expectedGroupPw ? selectedUser.group + ' password required' : 'Unknown group';
-            showError('Incorrect password. Please enter the password for ' + (selectedUser.group || 'your group') + '.');
-            passwordInput.value = '';
-            passwordInput.focus();
-            return;
-          }
-          // Build a safe user object (without password)
-          user = Object.assign({}, selectedUser);
-          delete user.password;
-        } else {
-          user = AUTH.authenticate(selectedUser.employeeId || selectedUser.id, enteredPw);
-          if (!user) {
-            var grpLabel = selectedUser.group ? ' (' + selectedUser.group + ' password required)' : '';
-            showError('Incorrect password. Please try again.' + grpLabel);
-            passwordInput.value = '';
-            passwordInput.focus();
-            return;
-          }
-        }
-
-        // Successful login
-        loginBtn.textContent = 'Signing in…';
-        loginBtn.disabled = true;
-
-        if (user.group === 'Management') {
-          if (window.supabaseClient) {
-             try {
-                 const { error } = await window.supabaseClient.auth.signInWithPassword({
-                    email: user.employeeId + '@srm.edu',
-                    password: enteredPw
-                 });
-                 if (error) {
-                     console.error("Supabase auth error:", error);
-                 }
-             } catch(err) {
-                 console.error("Supabase connection failed:", err);
-                 showError("Failed to connect to Supabase. Proceeding with local dashboard...");
-                 // Wait a bit to show the error, but we'll still proceed to dashboard
-                 await new Promise(r => setTimeout(r, 1500));
-             }
-          }
-        }
-
-        AUTH.setCurrentUser(user);
-
-        // Brief delay for visual feedback, then navigate to dashboard
-        setTimeout(function () {
-          window.location.href = '/';
-        }, 400);
-      });
-
-      // ── Auto-select Chairman on load (most common quick demo) ──────────
-      // (No auto-select — let the user choose a role for clarity)
-
-    }());
+    }
   </script>
-
 </body>
-
 </html>

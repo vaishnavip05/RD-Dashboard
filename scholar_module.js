@@ -966,7 +966,7 @@
   // ════════════════════════════════════════════════════════════════
   function renderScholarDashboard(user) {
     var DATA = global.SCHOLAR_REPORTS_DATA;
-    var scholar = DATA ? DATA.getScholarById(user.id || user.employeeId) : null;
+    var scholar = DATA ? (DATA.getScholarById(user.registerNumber || user.employeeId || user.scholarRecordId || user.id) || DATA.getScholarById(user.name)) : null;
     var reports = DATA && scholar ? DATA.getReportsForScholar(scholar.id) : [];
     
     // Separate monthly and Day 8 reports
@@ -1577,7 +1577,7 @@
   // ════════════════════════════════════════════════════════════════
   function renderSupervisorDashboard(user) {
     var DATA = global.SCHOLAR_REPORTS_DATA;
-    var sup = DATA ? DATA.getSupervisorById(user.id || user.employeeId) : null;
+    var sup = DATA ? (DATA.getSupervisorById(user.employeeId || user.supervisorRecordId || user.id) || DATA.getSupervisorById(user.name)) : null;
     var scholars = DATA && sup ? DATA.getScholarsForSupervisor(sup.id) : [];
     var allReports = DATA && sup ? DATA.getReportsForSupervisor(sup.id) : [];
     
@@ -2589,7 +2589,7 @@
       var createBtn = document.getElementById('btn-create-report');
       if (createBtn) {
         createBtn.addEventListener('click', function() {
-          var scholar = DATA.getScholarById(user.id || user.employeeId);
+          var scholar = DATA.getScholarById(user.registerNumber || user.employeeId || user.scholarRecordId || user.id) || DATA.getScholarById(user.name);
           if (!scholar) { toast('Scholar record not found.', '#be123c'); return; }
           if (scholar.category && scholar.category.toLowerCase().indexOf('full') === -1) {
             toast('Access restricted: Only Full-time scholars can submit reports.', '#be123c');
@@ -2605,7 +2605,7 @@
       var createDailyBtn = document.getElementById('btn-create-daily-report') || document.getElementById('btn-create-day8-report');
       if (createDailyBtn) {
         createDailyBtn.addEventListener('click', function() {
-          var scholar = DATA.getScholarById(user.id || user.employeeId);
+          var scholar = DATA.getScholarById(user.registerNumber || user.employeeId || user.scholarRecordId || user.id) || DATA.getScholarById(user.name);
           if (!scholar) { toast('Scholar record not found.', '#be123c'); return; }
           if (scholar.category && scholar.category.toLowerCase().indexOf('full') === -1) {
             toast('Access restricted: Only Full-time scholars can submit reports.', '#be123c');
@@ -2623,7 +2623,7 @@
           var rId = btn.dataset.reportid;
           var report = DATA.getReportById(rId);
           if (!report) return;
-          var scholar = DATA.getScholarById(user.id || user.employeeId);
+          var scholar = DATA.getScholarById(user.registerNumber || user.employeeId || user.scholarRecordId || user.id) || DATA.getScholarById(user.name);
           currentReportId = rId;
           showForm(scholar, report);
         });
@@ -2653,7 +2653,7 @@
           var rId = btn.dataset.reportid;
           var report = DATA.getReportById(rId);
           if (!report) return;
-          var scholar = DATA.getScholarById(user.id || user.employeeId);
+          var scholar = DATA.getScholarById(user.registerNumber || user.employeeId || user.scholarRecordId || user.id) || DATA.getScholarById(user.name);
           currentReportId = rId;
           showDay8Form(scholar, report);
         });
