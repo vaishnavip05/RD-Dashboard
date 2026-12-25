@@ -1,17 +1,51 @@
-# FLABS Research Dashboard
+# SRM Group of Institutions — R&D Portal
 
-This is a self-contained dashboard generated from the five supplied Excel workbooks.
+Institutional Research & Development Dashboard for **SRM Institute of Science and Technology (Ramapuram)** — covering **FLABS**, **E&T**, **Management**, and **SEAD (B.Arch)** — with live **Supabase** data and role-based scholar fellowship claim workflows.
 
-## Start it
+---
 
-1. Regenerate the data whenever a source workbook changes:
+## Project Structure
+
+```text
+RD-Dashboard/
+├── Frontend/                  # Static web app (served by Vercel & server.py)
+│   ├── index.html             # Main dashboard shell
+│   ├── login.html             # Institution -> Faculty -> Email login gateway
+│   ├── app.js                 # Dashboard KPIs, charts, tables, role switcher
+│   ├── auth.js                # Supabase email auth & role/scope helpers
+│   ├── scope.js / sidebar.js  # Institution & department scope filtering
+│   ├── scholar_module.js      # Scholar monthly report & claim workflow
+│   ├── scholar_supabase_bridge.js
+│   ├── scholar_reports_data.js
+│   ├── supabase.js / supabase_client.js
+│   └── styles.css / sidebar.css
+├── Backend/                   # Master user directory & data-import scripts
+│   ├── RD_user_directory.xlsx
+│   ├── prepare_all_clean_data.py
+│   ├── upload_scholar_status.py
+│   └── upload_to_supabase.py
+├── supabase/                  # Database schemas & migrations
+│   ├── create_tables_only.sql
+│   └── migrations/
+├── server.py                  # Local development HTTP server (serves Frontend/)
+└── vercel.json                # Vercel deployment config (outputDirectory: Frontend)
+```
+
+---
+
+## Running Locally
+
+1. Ensure `.env` is configured with your Supabase URL and keys.
+2. Start the local server:
    ```powershell
-   & 'C:\Users\Dell\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' build_data.py
+   python server.py 8080
    ```
-2. Open `index.html` in a browser. For the most reliable local experience, run:
-   ```powershell
-   & 'C:\Users\Dell\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' -m http.server 8080
-   ```
-   Then visit `http://localhost:8080`.
+3. Open **http://localhost:8080/login.html** in your browser.
 
-The source workbooks remain unchanged. `data.js` is the generated dashboard data.
+---
+
+## Tech Stack
+
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (`Frontend/`)
+- **Backend / Database:** Supabase (PostgreSQL, PostgREST, RLS)
+- **Hosting:** Vercel (`https://rd-dashboard-navy.vercel.app`)
