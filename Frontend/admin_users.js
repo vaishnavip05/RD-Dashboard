@@ -14,6 +14,7 @@
 
   var GROUPS = ['FLABS', 'E&T', 'Management', 'B.Arch', 'ALL'];
   var _users = [];
+  var _supervisors = [];
 
   function E(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -33,7 +34,32 @@
       return [];
     }
     _users = res.data || [];
+    var supRes = await client
+      .from('research_supervisors')
+      .select('id, supervisor_name, business_unit, department')
+      .order('supervisor_name', { ascending: true });
+    _supervisors = (!supRes.error && supRes.data) ? supRes.data : [];
     return _users;
+  }
+
+  function populateSupervisorDropdown(group, selectedName) {
+    var sel = document.getElementById('adm-f-supervisor');
+    if (!sel) return;
+    var list = _supervisors.filter(function (s) {
+      return !group || group === 'ALL' || s.business_unit === group;
+    });
+    sel.innerHTML = '<option value="">-- Select Supervisor --</option>' +
+      list.map(function (s) {
+        var lbl = s.supervisor_name + (s.department ? ' (' + s.department + ')' : '');
+        var isSel = selectedName && s.supervisor_name === selectedName ? ' selected' : '';
+        return '<option value="' + E(s.supervisor_name) + '"' + isSel + '>' + E(lbl) + '</option>';
+      }).join('');
+  }
+
+  function toggleScholarFields() {
+    var chk = document.querySelector('.adm-role-chk[value="scholar"]');
+    var box = document.getElementById('adm-scholar-fields');
+    if (box) box.style.display = (chk && chk.checked) ? 'block' : 'none';
   }
 
   function renderTable(filterText, filterGroup, filterRole) {
@@ -117,6 +143,9 @@
     document.querySelectorAll('.adm-role-chk').forEach(function (chk) {
       chk.checked = existingRoles.indexOf(chk.value) !== -1;
     });
+    document.getElementById('adm-f-sch-rec-id').value = isEdit ? (existingUser.scholar_record_id || '') : '';
+    populateSupervisorDropdown(document.getElementById('adm-f-group').value, '');
+    toggleScholarFields();
     modal.style.display = 'flex';
   }
 
@@ -152,6 +181,35 @@
     };
 
     var userId = id;
+    var existingSchRecId = document.getElementById('adm-f-sch-rec-id').value || null;
+    if (selectedRoles.indexOf('scholar') !== -1) {
+      var supName = document.getElementById('adm-f-supervisor').value || null;
+      var schMode = document.getElementById('adm-f-sch-mode').value || 'Full-time';
+      var schYear = parseInt(document.getElementById('adm-f-sch-year').value, 10) || 2026;
+      if (supName) {
+        var schPayload = {
+          business_unit: group === 'ALL' ? 'FLABS' : group,
+          department: dept || '',
+          year: schYear,
+          register_number: empOrReg,
+          scholar_name: name,
+          supervisor_name: supName,
+          year_of_enrollment: schYear,
+          category: schMode,
+          status: 'Ongoing'
+        };
+        if (existingSchRecId) {
+          await client.from('research_scholars').update(schPayload).eq('id', existingSchRecId);
+          payload.scholar_record_id = existingSchRecId;
+        } else {
+          var schIns = await client.from('research_scholars').insert([schPayload]).select();
+          if (!schIns.error && schIns.data && schIns.data[0]) {
+            payload.scholar_record_id = schIns.data[0].id;
+          }
+        }
+      }
+    }
+
     if (id) {
       var upd = await client.from('portal_users').update(payload).eq('id', id);
       if (upd.error) { alert('Update failed: ' + upd.error.message); return; }
@@ -232,6 +290,7 @@
           '<h2 id="adm-modal-title" style="font-size:18px;font-weight:700;margin-bottom:16px;">Add / Edit User</h2>' +
           '<form id="adm-user-form">' +
             '<input type="hidden" id="adm-f-id" />' +
+            '<input type="hidden" id="adm-f-sch-rec-id" />' +
             '<div style="margin-bottom:12px;"><label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Full Name *</label><input id="adm-f-name" required style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;" /></div>' +
             '<div style="margin-bottom:12px;"><label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px;">Official Email</label><input id="adm-f-email" type="email" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;" /></div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">' +
@@ -244,6 +303,14 @@
                 return '<label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="adm-role-chk" value="' + r.key + '" /> ' + r.label + '</label>';
               }).join('') +
             '</div></div>' +
+            '<div id="adm-scholar-fields" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px;">' +
+              '<div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:8px;text-transform:uppercase;">Scholar → Supervisor Mapping</div>' +
+              '<div style="margin-bottom:10px;"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Assigned Supervisor</label><select id="adm-f-supervisor" style="width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;"></select></div>' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+                '<div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Mode</label><select id="adm-f-sch-mode" style="width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;"><option value="Full-time">Full-time</option><option value="Part-time Internal">Part-time Internal</option><option value="Part-time External">Part-time External</option></select></div>' +
+                '<div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Joining Year</label><input id="adm-f-sch-year" type="number" value="2026" style="width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;" /></div>' +
+              '</div>' +
+            '</div>' +
             '<div style="margin-bottom:18px;"><label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="adm-f-active" checked /> Active Account</label></div>' +
             '<div style="display:flex;justify-content:flex-end;gap:10px;">' +
               '<button type="button" id="adm-cancel-btn" style="padding:8px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;font-weight:600;">Cancel</button>' +
@@ -256,6 +323,8 @@
     document.getElementById('adm-add-btn').onclick = function () { openUserModal(null); };
     document.getElementById('adm-cancel-btn').onclick = function () { document.getElementById('adm-user-modal').style.display = 'none'; };
     document.getElementById('adm-user-form').onsubmit = saveUserModal;
+    document.getElementById('adm-f-group').onchange = function () { populateSupervisorDropdown(this.value, ''); };
+    document.querySelectorAll('.adm-role-chk').forEach(function (chk) { chk.onchange = toggleScholarFields; });
 
     var onFilter = function () {
       renderTable(
