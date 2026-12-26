@@ -100,8 +100,9 @@
     <script src="scholar_status_bootstrap.js?v=20261111_v1"></script>
     <script src="scholar_supabase_bridge.js?v=20261022_v1"></script>
 
-    <script src="app.js?v=20261224_v1"></script>
+    <script src="app.js?v=20261226_v1"></script>
     <script src="scholar_module.js?v=20261224_v1"></script>
+    <script src="admin_users.js?v=20261226_v1"></script>
     <script>
       (function () {
         'use strict';
@@ -109,6 +110,22 @@
         if (!user || !window.SCHOLAR_MODULE) return;
 
         var navEl = document.querySelector('.site-header nav');
+        if (navEl && user.role === 'super_admin' && window.SRM_ADMIN_USERS) {
+          var admBtn = document.createElement('button');
+          admBtn.className = 'nav-link';
+          admBtn.dataset.page = 'user-management';
+          admBtn.textContent = 'User Management ⚙️';
+          admBtn.style.marginLeft = '2px';
+          admBtn.style.color = '#fbbf24';
+          admBtn.style.fontWeight = '700';
+          admBtn.addEventListener('click', function () {
+            document.querySelectorAll('.site-header nav .nav-link').forEach(function (n) { n.classList.remove('active'); });
+            admBtn.classList.add('active');
+            window.SRM_ADMIN_USERS.mount();
+          });
+          navEl.appendChild(admBtn);
+        }
+
         if (navEl && (user.role === 'hod' || user.role === 'dean' || user.role === 'deputy_dean' || user.role === 'rd_coordinator')) {
           var btn = document.createElement('button');
           btn.className = 'nav-link';

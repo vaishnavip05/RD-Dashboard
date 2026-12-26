@@ -2300,6 +2300,7 @@
   if (!userBar) return;
 
   var ROLE_LABELS = {
+    super_admin:          'Super Admin',
     chairman:             'Chairman',
     rd_coordinator:       'R&D Coordinator',
     dean:                 'Dean',

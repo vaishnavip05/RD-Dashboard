@@ -4583,7 +4583,7 @@
   }
 
   function _scopeForRole(role) {
-    if (role === 'chairman') return 'ALL';
+    if (role === 'chairman' || role === 'super_admin') return 'ALL';
     if (role === 'dean' || role === 'deputy_dean' || role === 'rd_coordinator') return 'GROUP_ALL_DEPARTMENTS';
     if (role === 'hod' || role === 'supervisor' || role === 'scholar') return 'DEPARTMENT_ONLY';
     return 'DEPARTMENT_ONLY';
@@ -4609,7 +4609,7 @@
 
     var u = res.data[0];
     var roleRows = u.portal_user_roles || [];
-    var isChairman = roleRows.some(function (r) { return r.role === 'chairman'; }) || u.institution_group === 'ALL';
+    var isChairman = roleRows.some(function (r) { return r.role === 'chairman' || r.role === 'super_admin'; }) || u.institution_group === 'ALL';
 
     // Enforce selected institution group (Chairman can log in from any card)
     if (!isChairman && selectedGroup) {

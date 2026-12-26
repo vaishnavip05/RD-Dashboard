@@ -49,9 +49,9 @@ ALTER TABLE public.portal_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.portal_user_roles ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read access on portal_users" ON public.portal_users;
-CREATE POLICY "Public read access on portal_users"
-    ON public.portal_users FOR SELECT USING (true);
+CREATE POLICY "Public full access on portal_users"
+    ON public.portal_users FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read access on portal_user_roles" ON public.portal_user_roles;
-CREATE POLICY "Public read access on portal_user_roles"
-    ON public.portal_user_roles FOR SELECT USING (true);
+CREATE POLICY "Public full access on portal_user_roles"
+    ON public.portal_user_roles FOR ALL USING (true) WITH CHECK (true);
