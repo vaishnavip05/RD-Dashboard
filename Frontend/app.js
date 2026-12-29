@@ -2411,13 +2411,8 @@
       SCOPE.selectGroup('FLABS');
     }
   } else {
-    // Chairman default: select FLABS group so research stats & KPI cards are immediately visible
-    var flabsGrp = SCOPE.findNodeByKey(tree, 'FLABS');
-    if (flabsGrp) {
-      SCOPE.setSelectedNode(flabsGrp);
-    } else {
-      SCOPE.setSelectedNode(tree);
-    }
+    // Chairman default: start at ALL CAMPUSES root so they can choose any campus/college/faculty
+    SCOPE.setSelectedNode(tree);
   }
 
   // ── 2. Render the sidebar ───────────────────────────────────────────────────
