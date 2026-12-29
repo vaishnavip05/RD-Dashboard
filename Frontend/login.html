@@ -89,6 +89,7 @@
     .icon-sead { background: #d97706; }
     .icon-srmist { background: #1e40af; }
     .icon-eec { background: #0f766e; }
+    .icon-srmdc { background: #be123c; }
 
     .pill-tag {
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
@@ -100,6 +101,15 @@
     .tag-sead { background: #fffbeb; color: #b45309; }
     .tag-srmist { background: #eff6ff; color: #1d4ed8; }
     .tag-eec { background: #f0fdfa; color: #0f766e; }
+    .tag-srmdc { background: #fff1f2; color: #be123c; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(250px, 340px));
+      gap: 22px;
+      width: 100%;
+      max-width: 1064px;
+    }
+    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
 
     .unit-card h2 { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px; line-height: 1.35; }
     .unit-card p.desc { font-size: 13.5px; color: #64748b; line-height: 1.45; margin-bottom: 22px; }
@@ -150,7 +160,7 @@
   </div>
 
   <!-- STEP 1: COLLEGE SELECTION -->
-  <div id="step-college" class="grid-2">
+  <div id="step-college" class="grid-3">
     <div class="unit-card" onclick="selectCollege('SRMIST')">
       <div>
         <div class="card-top">
@@ -173,6 +183,18 @@
         <p class="desc">Easwari Engineering College R&amp;D Portal &amp; Departments</p>
       </div>
       <div class="card-footer"><span>Sign In to EEC</span><span>→</span></div>
+    </div>
+
+    <div class="unit-card" onclick="selectCollege('SRMDC')">
+      <div>
+        <div class="card-top">
+          <div class="icon-box icon-srmdc">🏥</div>
+          <span class="pill-tag tag-srmdc">SRMDC</span>
+        </div>
+        <h2>SRM Dental College</h2>
+        <p class="desc">SRM Dental College R&amp;D Portal &amp; Departments</p>
+      </div>
+      <div class="card-footer"><span>Sign In to SRM Dental College</span><span>→</span></div>
     </div>
   </div>
 
@@ -278,6 +300,11 @@
       _selectedCollege = college;
       if (college === 'SRMIST') {
         goStep('faculty');
+      } else if (college === 'SRMDC') {
+        _selectedGroup = 'SRMDC';
+        document.getElementById('selected-badge').textContent = 'SRMDC';
+        document.getElementById('selected-title').textContent = 'SRM Dental College';
+        goStep('login');
       } else {
         _selectedGroup = 'EEC';
         document.getElementById('selected-badge').textContent = 'EEC';
